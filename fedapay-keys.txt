@@ -1,0 +1,27 @@
+# Configuration FedaPay Sandbox
+
+## Clés API
+- **Clé publique**: pk_sandbox_t6yeQNqo8ld6PXrpItp4JyrF
+- **Clé privée**: sk_sandbox_q0it56wYgJLCG9eX9LImGCHC
+
+## Usage
+- **Clé publique**: Utilisée dans le JavaScript côté client (dashboard.blade.php)
+- **Clé privée**: Utilisée côté serveur pour:
+  - Vérifier les webhooks/callbacks
+  - Créer des transactions côté serveur
+  - Confirmer les paiements
+
+## Sécurité
+⚠️ **IMPORTANT**: Ne jamais exposer la clé privée dans le code JavaScript côté client!
+
+## Variables d'environnement (.env)
+```
+FEDAPAY_PUBLIC_KEY=pk_sandbox_t6yeQNqo8ld6PXrpItp4JyrF
+FEDAPAY_PRIVATE_KEY=sk_sandbox_q0it56wYgJLCG9eX9LImGCHC
+FEDAPAY_MODE=sandbox
+```
+
+## Routes Laravel à implémenter
+- POST /client/fedapay/callback (webhook)
+- GET /client/fedapay/success
+- GET /client/fedapay/cancel

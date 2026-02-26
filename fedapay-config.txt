@@ -1,0 +1,14 @@
+# FedaPay Configuration - À AJOUTER à votre fichier .env
+
+# Clés API FedaPay Sandbox
+FEDAPAY_API_KEY=pk_sandbox_n1ztvTAn55el_QYCgFBEUKzP
+FEDAPAY_SECRET_KEY=sk_sandbox_4PRvId_3uZWcLJa9mRXLT7z0
+
+# Mode (sandbox ou production)
+FEDAPAY_MODE=sandbox
+
+# URL de base API FedaPay
+FEDAPAY_API_URL=https://sandbox-api.fedapay.com/v1
+
+# URL de base pour les paiements
+FEDAPAY_PAYMENT_URL=https://sandbox.fedapay.com

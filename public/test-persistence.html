@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Persistance des Couleurs</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+        
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        
+        .storage-info {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover { background: #0056b3; }
+        button.danger { background: #dc3545; }
+        button.danger:hover { background: #c82333; }
+        button.success { background: #28a745; }
+        button.success:hover { background: #218838; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔄 Test de Persistance des Couleurs</h1>
+        
+        <div class="status info">
+            <strong>Instructions:</strong><br>
+            1. Changez les couleurs dans le dashboard<br>
+            2. Rechargez cette page (F5)<br>
+            3. Les couleurs devraient être conservées<br>
+            4. Le chatbot public aussi devrait garder les couleurs
+        </div>
+        
+        <div>
+            <button onclick="checkStorage()">🔍 Vérifier localStorage</button>
+            <button onclick="clearStorage()" class="danger">🗑️ Vider localStorage</button>
+            <button onclick="reloadPage()" class="success">🔄 Recharger la page</button>
+            <button onclick="openDashboard()">📂 Ouvrir dashboard</button>
+        </div>
+        
+        <h3>📊 Status de la persistance:</h3>
+        <div id="status" class="status info">Vérification...</div>
+        
+        <h3>💾 Contenu du localStorage:</h3>
+        <div id="storage-info" class="storage-info">En attente...</div>
+        
+        <h3>🤖 Chatbot de test:</h3>
+        <div id="chatbot-test" style="height: 200px; background: #f9f9f9; border-radius: 10px; padding: 20px; margin: 10px 0;">
+            <!-- Le chatbot sera chargé ici -->
+        </div>
+    </div>
+
+    <!-- Configuration du chatbot -->
+    <script>
+        window.chatbotConfig = { userId: 2 };
+    </script>
+    
+    <!-- Charger le chatbot public -->
+    <script src="chatbot/chatbot-widget.js"></script>
+    
+    <script>
+        function checkStorage() {
+            const userId = window.chatbotConfig?.userId || 2;
+            const savedColors = localStorage.getItem(`chatbot-colors-${userId}`);
+            const liveColors = localStorage.getItem(`chatbot-live-colors-${userId}`);
+            
+            let storageInfo = `=== LOCAL STORAGE POUR UTILISATEUR ${userId} ===\n\n`;
+            
+            if (savedColors) {
+                storageInfo += `💾 Couleurs sauvegardées (chatbot-colors-${userId}):\n`;
+                storageInfo += JSON.stringify(JSON.parse(savedColors), null, 2);
+                storageInfo += '\n\n';
+            } else {
+                storageInfo += `❌ Aucune couleur sauvegardée (chatbot-colors-${userId})\n\n`;
+            }
+            
+            if (liveColors) {
+                storageInfo += `🔄 Couleurs live (chatbot-live-colors-${userId}):\n`;
+                storageInfo += JSON.stringify(JSON.parse(liveColors), null, 2);
+                storageInfo += '\n\n';
+            } else {
+                storageInfo += `❌ Aucune couleur live (chatbot-live-colors-${userId})\n\n`;
+            }
+            
+            // Afficher toutes les clés localStorage
+            storageInfo += '=== TOUTES LES CLÉS CHATBOT ===\n';
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.includes('chatbot')) {
+                    storageInfo += `${key}: ${localStorage.getItem(key)}\n`;
+                }
+            }
+            
+            document.getElementById('storage-info').textContent = storageInfo;
+            
+            // Mettre à jour le status
+            if (savedColors) {
+                updateStatus('✅ Couleurs sauvegardées trouvées !', 'success');
+            } else {
+                updateStatus('⚠️ Aucune couleur sauvegardée - Changez les couleurs dans le dashboard', 'warning');
+            }
+        }
+        
+        function clearStorage() {
+            if (confirm('Êtes-vous sûr de vouloir supprimer toutes les couleurs sauvegardées ?')) {
+                const userId = window.chatbotConfig?.userId || 2;
+                localStorage.removeItem(`chatbot-colors-${userId}`);
+                localStorage.removeItem(`chatbot-live-colors-${userId}`);
+                
+                updateStatus('🗑️ LocalStorage vidé', 'info');
+                checkStorage();
+                
+                // Recharger la page pour tester
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            }
+        }
+        
+        function reloadPage() {
+            location.reload();
+        }
+        
+        function openDashboard() {
+            window.open('/client/dashboard', 'dashboard');
+        }
+        
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+        
+        // Vérifier au chargement
+        window.addEventListener('load', () => {
+            setTimeout(checkStorage, 1000);
+        });
+        
+        // Écouter les changements de localStorage
+        window.addEventListener('storage', (e) => {
+            if (e.key && e.key.includes('chatbot-colors')) {
+                console.log('🔄 Changement dans localStorage détecté:', e.key);
+                setTimeout(checkStorage, 500);
+            }
+        });
+    </script>
+</body>
+</html>
